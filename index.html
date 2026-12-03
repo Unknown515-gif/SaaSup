@@ -253,7 +253,9 @@ if(!a)return'none';
 try{if(src==='meta'){const r=await sb.from('onboarding_answers').select('user_id').eq('user_id',u.id).maybeSingle();if(r.error){saveErr=r.error;console.error('[saasup] save',r.error);return'err'}if(r.data)return'ok'}
 const g0=a.raw&&Number(a.raw.goal);const r=await sb.from('onboarding_answers').upsert({user_id:u.id,answers:a,goal:Number.isFinite(g0)?g0:null,updated_at:new Date().toISOString()},{onConflict:'user_id'});
 if(r.error){saveErr=r.error;console.error('[saasup] save',r.error);return'err'}saveErr=null;try{localStorage.removeItem(PK)}catch(e){}return'ok'}catch(e){saveErr={message:String(e&&e.message||e)};console.error('[saasup] save',e);return'err'}}
-async function finish(s){authBusy=0;cur=s;saveSt=await saveAnswers(s.user);toStep('dn')}
+async function finish(s){authBusy=0;cur=s;let pend=0;try{pend=!!localStorage.getItem(PK)}catch(e){}
+if(!pend&&sb){try{const r=await sb.from('onboarding_answers').select('user_id').eq('user_id',s.user.id).maybeSingle();if(r&&r.data){saveSt='ok';toStep('gd');return}}catch(e){}}
+saveSt=await saveAnswers(s.user);toStep('dn')}
 async function submit(){const e=$('#em').value.trim(),w=$('#pw').value,r=$('#er'),b=$('#sb');
 const bad=!/^\S+@\S+\.\S+$/.test(e)?'Enter a valid email.':!sb?NOSB:AM==='up'&&w.length<8?'Password: 8 characters minimum.':AM==='in'&&!w?'Enter your password.':'';
 r.textContent=bad;if(bad)return;A.email=e;b.disabled=true;authBusy=1;const lbl=b.textContent;b.textContent='…';
