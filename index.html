@@ -270,7 +270,8 @@ async function resend(){const r=$('#er');if(!sb||!A.email)return;r.style.color='
 try{const x=await sb.auth.resend({type:'signup',email:A.email,options:{emailRedirectTo:redir()}});if(x.error){r.style.color='';r.textContent=emsg(x.error.message)}else{r.style.color='#86EFAC';r.textContent='Email sent again. Check your inbox and spam folder.'}}catch(e){r.style.color='';r.textContent=NOSB}}
 async function retry(){if(!cur)return;saveSt=await saveAnswers(cur.user);R(0)}
 async function out(){try{await sb.auth.signOut()}catch(e){}cur=null;done={};A={};i=0;started=0;AM='up';AE='';saveSt='none';try{localStorage.removeItem(PK)}catch(e){}show(false,true)}
-function openAuth(){if(cur){toStep('dn',true)}else{AM='in';AE='';toStep('em',true)}}
+async function hadAnswers(id){let pend=0;try{pend=!!localStorage.getItem(PK)}catch(e){}if(pend||!sb)return false;try{const r=await sb.from('onboarding_answers').select('user_id').eq('user_id',id).maybeSingle();return !!(r&&r.data)}catch(e){return false}}
+function openAuth(){if(cur){const u=cur.user;hadAnswers(u.id).then(x=>{if(x){saveSt='ok';toStep('gd',true)}else toStep('dn',true)})}else{AM='in';AE='';toStep('em',true)}}
 if(sb)sb.auth.onAuthStateChange((ev,s)=>{cur=s;setTimeout(()=>{if(!s||done[s.user.id]||(ev!=='SIGNED_IN'&&ev!=='INITIAL_SESSION'))return;let pend=0;try{pend=!!localStorage.getItem(PK)}catch(e){}
 if(authBusy||pend||fromLink){done[s.user.id]=1;finish(s)}},0)});
 if(hashErr){AM='in';AE=hashErr.replace(/\+/g,' ');toStep('em')}
